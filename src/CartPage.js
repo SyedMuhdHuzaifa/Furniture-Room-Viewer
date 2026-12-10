@@ -7,17 +7,27 @@ export default function CartPage() {
   const { cartItems = [], removeFromCart } = useCart();
 
   const totalPrice = cartItems.reduce(
-    (total, item) => total + (parseFloat(item.price) || 0),
+    (total, item) => total + (Number(item.price) || 0),
     0
   );
+
+  function downloadShortlist() {
+    const lines = cartItems.map(item => item.name + ' - PKR ' + Number(item.price).toFixed(2));
+    const url = URL.createObjectURL(new Blob([...lines.map(line => line + '\n'), '\nTotal estimate: PKR ' + totalPrice.toFixed(2)], { type: 'text/plain' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'furnituristic-shortlist.txt';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
 
   return (
     <div className="cart-container">
       <div className="cart-box">
-        <h2 className="cart-title">🛒 Your Shopping Cart</h2>
+        <h1 className="cart-title">Your shortlist</h1>
 
         {cartItems.length === 0 ? (
-          <p className="cart-empty">Your cart is empty.</p>
+          <p className="cart-empty">Save furniture from the catalog to build a shortlist.</p>
         ) : (
           <>
             <div className="cart-items">
@@ -46,10 +56,10 @@ export default function CartPage() {
               <p className="cart-total">Total: Rs {totalPrice.toFixed(2)}</p>
               <div className="cart-actions">
                 <Link to="/" className="cart-button cart-continue">
-                  Continue Shopping
+                  Back to catalog
                 </Link>
-                <button className="cart-button cart-checkout">
-                  Proceed to Checkout
+                <button className="cart-button cart-checkout" onClick={downloadShortlist}>
+                  Download shortlist
                 </button>
               </div>
             </div>

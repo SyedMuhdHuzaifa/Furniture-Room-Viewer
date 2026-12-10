@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { OrbitControls, useGLTF, Environment } from '@react-three/drei';
+import { OrbitControls, useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
 import './styles.css';
 
@@ -83,15 +83,22 @@ export default function FurnitureInRoomViewer() {
   const [roomImage, setRoomImage] = useState(null);
   const [rotationY, setRotationY] = useState(0);
   const [controlsEnabled, setControlsEnabled] = useState(true);
-  const inputRef = useRef();
+  const [imageError, setImageError] = useState('');
 
   const furnitureURL = selectedFurniture?.url || '/chair.glb';
 
   const handleImageUpload = (e) => {
     const file = e.target.files[0];
+    if (!file) return;
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 8 * 1024 * 1024) {
+      setImageError('Choose a JPEG, PNG, or WebP image under 8 MB.');
+      return;
+    }
+    setImageError('');
     const reader = new FileReader();
     reader.onload = () => setRoomImage(reader.result);
-    if (file) reader.readAsDataURL(file);
+    reader.onerror = () => setImageError('The photo could not be read.');
+    reader.readAsDataURL(file);
   };
 
   const handleRotationChange = (e) => {
@@ -100,34 +107,20 @@ export default function FurnitureInRoomViewer() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-200 to-gray-50 p-6 font-sans">
-      <div className="max-w-5xl mx-auto">
-        <h1 className="text-3xl font-bold text-center mb-6 text-gray-800">
-          🛋️ Virtual Room Furniture Viewer
-        </h1>
-
-        <div className="flex flex-col md:flex-row items-center justify-between gap-4 mb-6 bg-white p-4 rounded-lg shadow-md">
-          <input
-            type="file"
-            accept="image/*"
-            ref={inputRef}
-            onChange={handleImageUpload}
-            className="file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-500 file:text-white hover:file:bg-blue-600"
-          />
-
-          <div className="flex flex-col sm:flex-row items-center gap-2 w-full sm:w-auto">
-            <label className="text-gray-700 font-medium">Rotate Furniture:</label>
-            <input
-              type="range"
-              min="0"
-              max="360"
-              onChange={handleRotationChange}
-              className="w-full sm:w-48 appearance-none bg-blue-200 h-2 rounded"
-            />
-          </div>
-        </div>
-
-        <div className="bg-white rounded-xl shadow-lg overflow-hidden h-[70vh]">
+    <section className="room-view">
+      <h1>{selectedFurniture?.name || 'Room preview'}</h1>
+      <p>Rotate the model or add a room photo to preview it against your own background.</p>
+      <div className="store-tools">
+        <label>Room photo (optional)
+          <input type="file" accept="image/jpeg,image/png,image/webp" onChange={handleImageUpload} />
+        </label>
+        <label>Rotation
+          <input type="range" min="0" max="360" defaultValue="0" onChange={handleRotationChange} />
+        </label>
+        {roomImage && <button type="button" onClick={() => setRoomImage(null)}>Remove photo</button>}
+      </div>
+      {imageError && <p role="alert">{imageError}</p>}
+      <div className="room-canvas">
           <Canvas camera={{ position: [0, 1.5, 5] }}>
             {roomImage && <RoomBackground image={roomImage} />}
             <ambientLight intensity={1} />
@@ -141,10 +134,8 @@ export default function FurnitureInRoomViewer() {
             />
 
             <CameraControls enabled={controlsEnabled} />
-            <Environment preset="apartment" background={false} />
           </Canvas>
-        </div>
       </div>
-    </div>
+    </section>
   );
 }

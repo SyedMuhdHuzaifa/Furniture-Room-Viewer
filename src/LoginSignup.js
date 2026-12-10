@@ -1,62 +1,42 @@
-import React, { useState } from 'react';
-import axios from 'axios';
-import './LoginSignup.css';
+import { useState } from 'react';
+import { accountRequest } from './account';
 
 export default function LoginSignup({ onAuth }) {
-  const [isSignup, setIsSignup] = useState(false);
-  const [form, setForm] = useState({ name: '', email: '', password: '' });
+  const [signup, setSignup] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
 
-  const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    const endpoint = isSignup ? '/signup' : '/login';
+  async function submit(event) {
+    event.preventDefault();
+    const fields = Object.fromEntries(new FormData(event.currentTarget));
+    setBusy(true);
+    setError('');
     try {
-      const { data } = await axios.post(`http://localhost:3001${endpoint}`, form);
-      onAuth(data.name || 'User');
-    } catch (err) {
-      alert(err.response?.data?.error || 'Error');
+      const session = await accountRequest(signup ? '/signup' : '/login', {
+        method: 'POST',
+        body: JSON.stringify(fields)
+      });
+      onAuth(session.user);
+    } catch (failure) {
+      setError(failure.message);
+    } finally {
+      setBusy(false);
     }
-  };
+  }
 
   return (
-    <div className="auth-container">
-      <h2>{isSignup ? 'Create Account' : 'Login'}</h2>
-      <form onSubmit={handleSubmit}>
-        {isSignup && (
-          <input
-            type="text"
-            name="name"
-            placeholder="Your Name"
-            value={form.name}
-            onChange={handleChange}
-            required
-          />
-        )}
-        <input
-          type="email"
-          name="email"
-          placeholder="Email"
-          value={form.email}
-          onChange={handleChange}
-          required
-        />
-        <input
-          type="password"
-          name="password"
-          placeholder="Password"
-          value={form.password}
-          onChange={handleChange}
-          required
-        />
-        <button type="submit">{isSignup ? 'Sign Up' : 'Login'}</button>
+    <section className="store-account">
+      <h1>{signup ? 'Create an account' : 'Sign in'}</h1>
+      <form onSubmit={submit}>
+        {signup && <label>Name<input name="name" autoComplete="name" required maxLength={255} /></label>}
+        <label>Email<input type="email" name="email" autoComplete="email" required maxLength={254} /></label>
+        <label>Password<input type="password" name="password" autoComplete={signup ? 'new-password' : 'current-password'} required minLength={signup ? 12 : undefined} /></label>
+        {error && <p role="alert">{error}</p>}
+        <button disabled={busy}>{busy ? 'Please wait…' : signup ? 'Create account' : 'Sign in'}</button>
       </form>
-      <div
-        className="auth-toggle"
-        onClick={() => setIsSignup((prev) => !prev)}
-      >
-        {isSignup ? 'Already have an account? Login' : "Don't have an account? Sign up"}
-      </div>
-    </div>
+      <button type="button" onClick={() => { setSignup(!signup); setError(''); }}>
+        {signup ? 'I already have an account' : 'Create an account'}
+      </button>
+    </section>
   );
 }
