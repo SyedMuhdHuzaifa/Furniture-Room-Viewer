@@ -1,0 +1,36 @@
+.store {
+  --ink: #242822;
+  --accent: #315a43;
+  min-height: 100vh;
+  background: #f5f3ec;
+  color: var(--ink);
+  font-family: system-ui, sans-serif;
+}
+.store-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.2rem clamp(1rem, 5vw, 4rem);
+  border-bottom: 1px solid #dbdfd4;
+  background: #fffdf7;
+}
+.store-header nav { display: flex; flex-wrap: wrap; gap: 1rem; }
+.store-header a { color: var(--ink); text-decoration: none; }
+.store-header nav a.active { color: var(--accent); text-decoration: underline; text-underline-offset: .4rem; }
+.store-brand { font: 700 1.7rem Georgia, serif; }
+.store-main { max-width: 82rem; min-height: 75vh; margin: auto; padding: clamp(1rem, 4vw, 3rem); }
+.store-footer { padding: 1.5rem; text-align: center; border-top: 1px solid #dbdfd4; }
+.store-hero { padding: clamp(1.5rem, 5vw, 4rem); border-radius: 1rem; background: #dce7d9; }
+.store-hero h1 { margin: 0; font: 700 clamp(2rem, 5vw, 4.2rem) Georgia, serif; }
+.store-tools { display: flex; flex-wrap: wrap; gap: 1rem; padding: 1.5rem 0; }
+.store-tools label { display: grid; gap: .4rem; }
+.store-tools input, .store-tools select { padding: .55rem; border: 1px solid #a7b2a1; border-radius: .4rem; background: white; }
+.store-account { max-width: 34rem; margin: auto; padding: 2rem; background: white; border-radius: 1rem; }
+.store-account form, .store-account label { display: grid; gap: .6rem; }
+.store-account form { gap: 1rem; margin: 1rem 0; }
+.store-account input { padding: .65rem; border: 1px solid #a7b2a1; border-radius: .4rem; }
+.store-account button, .store .furniture-card button { background: var(--accent); color: #fff; border: 0; border-radius: .45rem; padding: .65rem .9rem; cursor: pointer; }
+
+.room-canvas { min-height: 24rem; height: 60vh; overflow: hidden; border-radius: 1rem; background: #e2e9dc; }

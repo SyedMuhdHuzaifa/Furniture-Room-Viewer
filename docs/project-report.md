@@ -14,6 +14,12 @@ The browser runs on `http://localhost:3000` and calls the API on port 3001. The 
 
 Authentication uses pooled MySQL connections, asynchronous bcrypt, input validation, and environment-based credentials. Existing bcrypt hashes remain usable. Duplicate email addresses and database failures return distinct responses.
 
+## Deployable demo
+
+The showroom adds a searchable catalog, price filtering, lazy-loaded 3D previews, and a browser-persisted shortlist with a download. Express serves the frontend and uses HTTP-only session cookies with MySQL-backed accounts. The Compose stack initializes and persists the database.
+
+See the [project README](../README.md) for launch steps.
+
 ## Verification checklist
 
-Create an account, confirm duplicate signup returns HTTP 409, sign in with the original password, and open the 3D room. Rotate any credentials previously committed or reused before deployment. The demo has no production hosting configuration.
+Create an account, confirm duplicate signup returns HTTP 409, sign in with the original password, and open the 3D room. Rotate any credentials previously committed or reused before deployment. The deployment uses a named MySQL volume.
